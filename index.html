@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cuboid Coil-Bank Head-Loss Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="stylesheet" href="./style.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="shell">
+  <header id="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">&#10723;</span>
+      <span class="brand-name">Coil&#8209;Bank Head Loss</span>
+    </div>
+
+    <div class="topbar-stats" id="topbar-stats">
+      <div class="stat">
+        <span class="stat-label">Re</span>
+        <span class="stat-value" id="stat-re">&mdash;</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">h<sub>L</sub></span>
+        <span class="stat-value" id="stat-hl">&mdash;</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">&Delta;P</span>
+        <span class="stat-value" id="stat-dp">&mdash;</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="collapse-btn topbar-toggle" data-target="panel-left" aria-label="Toggle configuration panel" aria-expanded="false">Config</button>
+      <button class="collapse-btn topbar-toggle" data-target="panel-right" aria-label="Toggle results panel" aria-expanded="false">Results</button>
+    </div>
+  </header>
+
+  <div id="app">
+    <div id="scrim"></div>
+
+    <aside id="panel-left" class="side-panel">
+      <div class="panel-header">
+        <h2>Configuration</h2>
+        <span class="panel-label-vertical">Config</span>
+        <button class="collapse-btn icon-btn" data-target="panel-left" aria-label="Toggle configuration panel" aria-expanded="true">
+          <span class="chevron">&#8249;</span>
+        </button>
+      </div>
+      <div class="panel-body">
+      <p class="hint">Cuboid block penetrated by N U-turn pipes. Drag any slider to see the geometry and head-loss breakdown update live.</p>
+
+      <fieldset id="fieldset-parameters">
+        <legend>Parameters</legend>
+
+        <div class="param-row" data-param="w">
+          <label for="in-w-range">Block width (w)</label>
+          <div class="param-controls">
+            <input type="range" id="in-w-range" min="50" max="1000" step="5" />
+            <input type="number" id="in-w-num" min="50" max="1000" step="5" />
+            <span class="unit">mm</span>
+          </div>
+        </div>
+
+        <div class="param-row" data-param="h">
+          <label for="in-h-range">Block height (h)</label>
+          <div class="param-controls">
+            <input type="range" id="in-h-range" min="50" max="1000" step="5" />
+            <input type="number" id="in-h-num" min="50" max="1000" step="5" />
+            <span class="unit">mm</span>
+          </div>
+        </div>
+
+        <div class="param-row" data-param="d">
+          <label for="in-d-range">Block depth (d)</label>
+          <div class="param-controls">
+            <input type="range" id="in-d-range" min="50" max="1000" step="5" />
+            <input type="number" id="in-d-num" min="50" max="1000" step="5" />
+            <span class="unit">mm</span>
+          </div>
+        </div>
+
+        <div class="param-row" data-param="N">
+          <label for="in-N-range">Pipe count (N)</label>
+          <div class="param-controls">
+            <input type="range" id="in-N-range" min="1" max="50" step="1" />
+            <input type="number" id="in-N-num" min="1" max="50" step="1" />
+            <span class="unit"></span>
+          </div>
+        </div>
+
+        <div class="param-row" data-param="s">
+          <label for="in-s-range">Pipe spacing (s)</label>
+          <div class="param-controls">
+            <input type="range" id="in-s-range" min="5" max="200" step="1" />
+            <input type="number" id="in-s-num" min="5" max="200" step="1" />
+            <span class="unit">mm</span>
+          </div>
+        </div>
+
+        <div class="param-row" data-param="Darc">
+          <label for="in-Darc-range">Bend diameter (D<sub>arc</sub>)</label>
+          <div class="param-controls">
+            <input type="range" id="in-Darc-range" min="10" max="200" step="1" />
+            <input type="number" id="in-Darc-num" min="10" max="200" step="1" />
+            <span class="unit">mm</span>
+          </div>
+        </div>
+
+        <div class="param-row" data-param="D">
+          <label for="in-D-range">Pipe diameter (D)</label>
+          <div class="param-controls">
+            <input type="range" id="in-D-range" min="3" max="50" step="0.5" />
+            <input type="number" id="in-D-num" min="3" max="50" step="0.5" />
+            <span class="unit">mm</span>
+          </div>
+        </div>
+
+        <div class="param-row" data-param="Q">
+          <label for="in-Q-range">Flow per pipe (Q)</label>
+          <div class="param-controls">
+            <input type="range" id="in-Q-range" min="0" max="30" step="0.1" />
+            <input type="number" id="in-Q-num" min="0" max="30" step="0.1" />
+            <span class="unit">L/min</span>
+          </div>
+        </div>
+
+        <div class="param-row" data-param="eps">
+          <label for="in-eps-preset">Roughness (&epsilon;)</label>
+          <div class="param-controls param-controls-eps">
+            <select id="in-eps-preset">
+              <option value="0.0015">Drawn copper / plastic</option>
+              <option value="0.045">Commercial steel</option>
+              <option value="0.15">Galvanized steel</option>
+              <option value="custom">Custom&hellip;</option>
+            </select>
+            <input type="number" id="in-eps-num" min="0.0001" max="3" step="0.0001" />
+            <span class="unit">mm</span>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="in-show-flow" checked />
+          Show flow animation
+        </label>
+      </fieldset>
+
+      <fieldset id="fieldset-bend-model">
+        <legend>Bend loss model</legend>
+        <label class="radio-row">
+          <input type="radio" name="bend-model" value="rennels" checked />
+          <span>Rennels <em>(recommended)</em></span>
+          <p class="tooltip">Includes surface friction, secondary (Dean) flow, and separation terms. General-purpose formula for smooth bends.</p>
+        </label>
+        <label class="radio-row">
+          <input type="radio" name="bend-model" value="swamee" />
+          <span>Swamee <em>(simple)</em></span>
+          <p class="tooltip">Simpler closed form, depends only on curvature ratio and bend angle &mdash; no friction-factor dependence.</p>
+        </label>
+      </fieldset>
+      </div>
+    </aside>
+
+    <div id="viewport"></div>
+
+    <aside id="panel-right" class="side-panel panel-narrow">
+      <div class="panel-header reverse-header">
+        <button class="collapse-btn icon-btn" data-target="panel-right" aria-label="Toggle results panel" aria-expanded="true">
+          <span class="chevron">&#8250;</span>
+        </button>
+        <h2>Results</h2>
+        <span class="panel-label-vertical">Results</span>
+      </div>
+      <div class="panel-body">
+
+      <fieldset id="fieldset-results">
+        <legend>Results</legend>
+        <dl class="results-grid" id="results-grid"></dl>
+        <div class="loss-bar" id="loss-bar" title="Proportional breakdown of head loss">
+          <div class="loss-bar-seg" id="seg-hf" style="background:var(--seg-hf)"></div>
+          <div class="loss-bar-seg" id="seg-hb" style="background:var(--seg-hb)"></div>
+          <div class="loss-bar-seg" id="seg-hent" style="background:var(--seg-hent)"></div>
+          <div class="loss-bar-seg" id="seg-hexit" style="background:var(--seg-hexit)"></div>
+        </div>
+        <div class="loss-bar-legend">
+          <span><i style="background:var(--seg-hf)"></i>h<sub>f</sub></span>
+          <span><i style="background:var(--seg-hb)"></i>h<sub>b</sub></span>
+          <span><i style="background:var(--seg-hent)"></i>h<sub>ent</sub></span>
+          <span><i style="background:var(--seg-hexit)"></i>h<sub>exit</sub></span>
+        </div>
+        <ul class="warnings" id="warnings-physics"></ul>
+      </fieldset>
+
+      <fieldset id="fieldset-packing">
+        <legend>Fit &amp; packing</legend>
+        <dl class="results-grid" id="packing-grid"></dl>
+        <ul class="warnings" id="warnings-packing"></ul>
+      </fieldset>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
